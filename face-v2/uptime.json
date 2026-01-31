@@ -1,0 +1,10 @@
+{
+  "agents": {
+    "raven": {
+      "totalMs": 19438058,
+      "sessions": 378,
+      "lastSession": "2026-01-31T20:45:41.034Z"
+    }
+  },
+  "date": "2026-01-31"
+}

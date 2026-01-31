@@ -1,0 +1,369 @@
+{
+  "agents": {
+    "sunny": {
+      "name": "Sunny",
+      "emoji": "👑",
+      "role": "FOUNDER & CEO",
+      "department": "executive",
+      "tier": "leader",
+      "isCEO": true
+    },
+    "raven": {
+      "name": "Raven",
+      "emoji": "🪶",
+      "role": "CHIEF OF STAFF",
+      "department": "executive",
+      "tier": "chief",
+      "reportsTo": "sunny"
+    },
+    "forge": {
+      "name": "Forge",
+      "emoji": "💻",
+      "role": "CTO",
+      "department": "technology",
+      "tier": "head",
+      "reportsTo": "raven"
+    },
+    "spark": {
+      "name": "Spark",
+      "emoji": "⚡",
+      "role": "FRONTEND",
+      "department": "technology",
+      "tier": "member",
+      "reportsTo": "forge"
+    },
+    "logic": {
+      "name": "Logic",
+      "emoji": "🔧",
+      "role": "BACKEND",
+      "department": "technology",
+      "tier": "member",
+      "reportsTo": "forge"
+    },
+    "bolt": {
+      "name": "Bolt",
+      "emoji": "🔌",
+      "role": "PLATFORM",
+      "department": "technology",
+      "tier": "member",
+      "reportsTo": "forge"
+    },
+    "pixel": {
+      "name": "Pixel",
+      "emoji": "🎨",
+      "role": "CDO",
+      "department": "creative",
+      "tier": "head",
+      "reportsTo": "raven"
+    },
+    "shadow": {
+      "name": "Shadow",
+      "emoji": "🌑",
+      "role": "SOCIAL",
+      "department": "creative",
+      "tier": "member",
+      "reportsTo": "pixel"
+    },
+    "echo": {
+      "name": "Echo",
+      "emoji": "📸",
+      "role": "MEDIA",
+      "department": "creative",
+      "tier": "member",
+      "reportsTo": "pixel"
+    },
+    "quill": {
+      "name": "Quill",
+      "emoji": "✍️",
+      "role": "CONTENT",
+      "department": "creative",
+      "tier": "member",
+      "reportsTo": "pixel"
+    },
+    "booker": {
+      "name": "Booker",
+      "emoji": "🎙️",
+      "role": "OUTREACH",
+      "department": "creative",
+      "tier": "member",
+      "reportsTo": "pixel"
+    },
+    "ledger": {
+      "name": "Ledger",
+      "emoji": "💰",
+      "role": "CFO",
+      "department": "finance",
+      "tier": "head",
+      "reportsTo": "raven"
+    },
+    "trader": {
+      "name": "Trader",
+      "emoji": "📈",
+      "role": "TRADING",
+      "department": "finance",
+      "tier": "member",
+      "reportsTo": "ledger"
+    },
+    "concierge": {
+      "name": "Concierge",
+      "emoji": "🤝",
+      "role": "VP OPS",
+      "department": "operations",
+      "tier": "head",
+      "reportsTo": "raven"
+    },
+    "counsel": {
+      "name": "Counsel",
+      "emoji": "⚖️",
+      "role": "GC",
+      "department": "legal",
+      "tier": "head",
+      "reportsTo": "raven"
+    },
+    "comply": {
+      "name": "Comply",
+      "emoji": "📋",
+      "role": "COMPLIANCE",
+      "department": "legal",
+      "tier": "member",
+      "reportsTo": "counsel"
+    },
+    "taxlaw": {
+      "name": "Taxlaw",
+      "emoji": "🧾",
+      "role": "TAX",
+      "department": "legal",
+      "tier": "member",
+      "reportsTo": "counsel"
+    },
+    "architect": {
+      "name": "Architect",
+      "emoji": "🏗️",
+      "role": "VP SERVICES",
+      "department": "services",
+      "tier": "head",
+      "reportsTo": "raven"
+    },
+    "sentinel": {
+      "name": "Sentinel",
+      "emoji": "🛡️",
+      "role": "SRE",
+      "department": "services",
+      "tier": "member",
+      "reportsTo": "architect"
+    },
+    "talos": {
+      "name": "Talos",
+      "emoji": "🤖",
+      "role": "PRODUCT",
+      "department": "services",
+      "tier": "member",
+      "reportsTo": "architect"
+    }
+  },
+  "departments": {
+    "executive": {
+      "name": "Executive",
+      "emoji": "👑",
+      "color": "#FFD700",
+      "colorBg": "rgba(255,215,0,0.05)",
+      "order": 0
+    },
+    "technology": {
+      "name": "Technology",
+      "emoji": "⚙️",
+      "color": "#00c8ff",
+      "colorBg": "rgba(0,200,255,0.05)",
+      "order": 1
+    },
+    "creative": {
+      "name": "Creative",
+      "emoji": "🎨",
+      "color": "#EC4899",
+      "colorBg": "rgba(236,72,153,0.05)",
+      "order": 2
+    },
+    "finance": {
+      "name": "Finance",
+      "emoji": "💰",
+      "color": "#f59e0b",
+      "colorBg": "rgba(245,158,11,0.05)",
+      "order": 3
+    },
+    "operations": {
+      "name": "Operations",
+      "emoji": "📊",
+      "color": "#22c55e",
+      "colorBg": "rgba(34,197,94,0.05)",
+      "order": 4
+    },
+    "legal": {
+      "name": "Legal",
+      "emoji": "⚖️",
+      "color": "#8b5cf6",
+      "colorBg": "rgba(139,92,246,0.05)",
+      "order": 5
+    },
+    "services": {
+      "name": "Services",
+      "emoji": "🛠️",
+      "color": "#06b6d4",
+      "colorBg": "rgba(6,182,212,0.05)",
+      "order": 6
+    }
+  },
+  "meta": {
+    "birthDate": "2026-01-25T23:53:22Z",
+    "savingsConfig": {
+      "hourlyRate": 150,
+      "activeRatio": 0.5,
+      "manualAdditions": [
+        {
+          "name": "WealthOS - Full Dashboard",
+          "value": 25000,
+          "date": "2026-01-26"
+        },
+        {
+          "name": "Cashlab Landing Page",
+          "value": 8000,
+          "date": "2026-01-27"
+        },
+        {
+          "name": "Cashlab ROI Calculator",
+          "value": 3000,
+          "date": "2026-01-27"
+        },
+        {
+          "name": "Cashlab Agent Program Docs",
+          "value": 2000,
+          "date": "2026-01-27"
+        },
+        {
+          "name": "TalosPro Backend Core",
+          "value": 40000,
+          "date": "2026-01-28"
+        },
+        {
+          "name": "TalosPro Memory System",
+          "value": 15000,
+          "date": "2026-01-28"
+        },
+        {
+          "name": "TalosPro Companion Mode",
+          "value": 10000,
+          "date": "2026-01-29"
+        },
+        {
+          "name": "TalosPro Career Coach Engine",
+          "value": 8000,
+          "date": "2026-01-29"
+        },
+        {
+          "name": "TalosPro Cooking Engine",
+          "value": 5000,
+          "date": "2026-01-29"
+        },
+        {
+          "name": "TalosPro Astrology Engine",
+          "value": 5000,
+          "date": "2026-01-29"
+        },
+        {
+          "name": "TalosPro Finance Tracking",
+          "value": 8000,
+          "date": "2026-01-28"
+        },
+        {
+          "name": "TalosPro Habits & Goals",
+          "value": 6000,
+          "date": "2026-01-28"
+        },
+        {
+          "name": "TalosPro Knowledge Base",
+          "value": 8000,
+          "date": "2026-01-29"
+        },
+        {
+          "name": "TalosPro Creative Writing",
+          "value": 5000,
+          "date": "2026-01-29"
+        },
+        {
+          "name": "TalosPro Journaling System",
+          "value": 4000,
+          "date": "2026-01-29"
+        },
+        {
+          "name": "TalosPro Legal/Contracts",
+          "value": 10000,
+          "date": "2026-01-29"
+        },
+        {
+          "name": "TalosPro Surveys & Forms",
+          "value": 5000,
+          "date": "2026-01-29"
+        },
+        {
+          "name": "TalosPro Gamification",
+          "value": 6000,
+          "date": "2026-01-29"
+        },
+        {
+          "name": "TalosPro Localization (i18n)",
+          "value": 4000,
+          "date": "2026-01-29"
+        },
+        {
+          "name": "TalosPro Customer Support",
+          "value": 5000,
+          "date": "2026-01-29"
+        },
+        {
+          "name": "TalosPro Admin Dashboard",
+          "value": 12000,
+          "date": "2026-01-28"
+        },
+        {
+          "name": "TalosPro Frontend Chat UI",
+          "value": 15000,
+          "date": "2026-01-28"
+        },
+        {
+          "name": "TalosPro Vercel Deployment",
+          "value": 2000,
+          "date": "2026-01-29"
+        },
+        {
+          "name": "Face v2 Command Center",
+          "value": 10000,
+          "date": "2026-01-27"
+        },
+        {
+          "name": "Face Auto-Sync System",
+          "value": 3000,
+          "date": "2026-01-28"
+        },
+        {
+          "name": "Tiffany (Raj Assistant)",
+          "value": 5000,
+          "date": "2026-01-28"
+        },
+        {
+          "name": "X/Twitter Automation",
+          "value": 2000,
+          "date": "2026-01-27"
+        },
+        {
+          "name": "WhatsApp Integration",
+          "value": 3000,
+          "date": "2026-01-26"
+        },
+        {
+          "name": "Moonshot Research & Deck",
+          "value": 5000,
+          "date": "2026-01-27"
+        }
+      ]
+    }
+  }
+}

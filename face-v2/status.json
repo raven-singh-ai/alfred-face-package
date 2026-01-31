@@ -1,0 +1,165 @@
+{
+  "agents": {
+    "sunny": {
+      "status": "online",
+      "task": null,
+      "detail": null,
+      "progress": null,
+      "error": null,
+      "lastActive": "2026-01-29T10:35:48.202Z"
+    },
+    "raven": {
+      "status": "working",
+      "task": "Two Tasks",
+      "detail": "1) Get ElevenLabs key from dashboard 2) Build Face package for Alfred",
+      "progress": null,
+      "error": null,
+      "lastActive": "2026-01-31T20:46:19.988Z"
+    },
+    "forge": {
+      "status": "offline",
+      "task": null,
+      "detail": null,
+      "progress": null,
+      "error": null,
+      "lastActive": "2026-01-30T10:38:11.036Z"
+    },
+    "spark": {
+      "status": "offline",
+      "task": null,
+      "detail": null,
+      "progress": null,
+      "error": null,
+      "lastActive": "2026-01-30T10:38:11.130Z"
+    },
+    "logic": {
+      "status": "offline",
+      "task": null,
+      "detail": null,
+      "progress": null,
+      "error": null,
+      "lastActive": "2026-01-30T10:38:11.136Z"
+    },
+    "bolt": {
+      "status": "offline",
+      "task": null,
+      "detail": null,
+      "progress": null,
+      "error": null,
+      "lastActive": "2026-01-30T10:38:11.142Z"
+    },
+    "pixel": {
+      "status": "offline",
+      "task": null,
+      "detail": null,
+      "progress": null,
+      "error": null,
+      "lastActive": "2026-01-30T10:38:11.047Z"
+    },
+    "shadow": {
+      "status": "online",
+      "task": null,
+      "detail": null,
+      "progress": null,
+      "error": null,
+      "lastActive": "2026-01-30T13:55:28.588Z"
+    },
+    "echo": {
+      "status": "offline",
+      "task": null,
+      "detail": null,
+      "progress": null,
+      "error": null,
+      "lastActive": "2026-01-30T10:38:11.057Z"
+    },
+    "quill": {
+      "status": "offline",
+      "task": null,
+      "detail": null,
+      "progress": null,
+      "error": null,
+      "lastActive": "2026-01-30T10:38:11.149Z"
+    },
+    "booker": {
+      "status": "offline",
+      "task": null,
+      "detail": null,
+      "progress": null,
+      "error": null,
+      "lastActive": "2026-01-30T10:38:11.082Z"
+    },
+    "ledger": {
+      "status": "offline",
+      "task": null,
+      "detail": null,
+      "progress": null,
+      "error": null,
+      "lastActive": "2026-01-30T10:38:11.066Z"
+    },
+    "trader": {
+      "status": "offline",
+      "task": null,
+      "detail": null,
+      "progress": null,
+      "error": null,
+      "lastActive": "2026-01-30T10:38:11.096Z"
+    },
+    "concierge": {
+      "status": "offline",
+      "task": null,
+      "detail": null,
+      "progress": null,
+      "error": null,
+      "lastActive": "2026-01-30T10:38:11.074Z"
+    },
+    "counsel": {
+      "status": "offline",
+      "task": null,
+      "detail": null,
+      "progress": null,
+      "error": null,
+      "lastActive": "2026-01-30T10:38:11.111Z"
+    },
+    "comply": {
+      "status": "offline",
+      "task": null,
+      "detail": null,
+      "progress": null,
+      "error": null,
+      "lastActive": "2026-01-30T10:38:11.118Z"
+    },
+    "taxlaw": {
+      "status": "offline",
+      "task": null,
+      "detail": null,
+      "progress": null,
+      "error": null,
+      "lastActive": "2026-01-30T10:38:11.124Z"
+    },
+    "architect": {
+      "status": "offline",
+      "task": null,
+      "detail": null,
+      "progress": null,
+      "error": null,
+      "lastActive": "2026-01-30T10:38:11.089Z"
+    },
+    "sentinel": {
+      "status": "offline",
+      "task": null,
+      "detail": null,
+      "progress": null,
+      "error": null,
+      "lastActive": "2026-01-30T10:38:11.104Z"
+    },
+    "talos": {
+      "status": "offline",
+      "task": null,
+      "detail": null,
+      "progress": null,
+      "error": null,
+      "lastActive": "2026-01-30T10:38:11.156Z"
+    }
+  },
+  "lastUpdated": "2026-01-31T20:46:19.988Z"
+}

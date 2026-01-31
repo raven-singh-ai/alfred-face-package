@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>RAVEN COMMAND v2</title>
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#05050a">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        bg: '#05050a',
+                        surface: 'rgba(255,255,255,0.02)',
+                        border: 'rgba(255,255,255,0.06)',
+                        'text-dim': 'rgba(255,255,255,0.5)',
+                        'text-muted': 'rgba(255,255,255,0.25)',
+                        btc: '#f7931a',
+                        exec: '#f7931a',
+                        tech: '#00c8ff',
+                        creative: '#ec4899',
+                        finance: '#f59e0b',
+                        ops: '#22c55e',
+                        legal: '#8b5cf6',
+                        services: '#06b6d4'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            background: #05050a; 
+            font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', sans-serif; 
+            color: rgba(255,255,255,0.9);
+            overflow: hidden;
+        }
+        .bg-grid {
+            position: fixed;
+            inset: 0;
+            background-image: 
+                radial-gradient(circle at 50% 20%, rgba(0,200,255,0.03) 0%, transparent 50%),
+                linear-gradient(rgba(255,255,255,0.015) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255,255,255,0.015) 1px, transparent 1px);
+            background-size: 100% 100%, 60px 60px, 60px 60px;
+            pointer-events: none;
+        }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+        .pulse { animation: pulse 2s ease-in-out infinite; }
+        @keyframes glow { 0%, 100% { box-shadow: 0 0 15px var(--glow-color); } 50% { box-shadow: 0 0 25px var(--glow-color); } }
+        .agent-card.working { animation: glow 2s ease-in-out infinite; }
+        .scrollbar-thin::-webkit-scrollbar { width: 4px; }
+        .scrollbar-thin::-webkit-scrollbar-thumb { background: rgba(0,200,255,0.2); border-radius: 2px; }
+        .fade-in { animation: fadeIn 0.3s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        /* Agent card hover states */
+        .agent-card {
+            cursor: pointer;
+            transform: scale(1);
+            transition: all 0.2s ease;
+        }
+        .agent-card:hover {
+            transform: scale(1.05);
+            background: rgba(255,255,255,0.08) !important;
+            border-color: rgba(255,255,255,0.2) !important;
+        }
+        .agent-card:active {
+            transform: scale(0.98);
+        }
+        
+        /* Settings modal styles */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(4px);
+            z-index: 100;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.2s ease;
+        }
+        .modal-backdrop.open {
+            opacity: 1;
+            visibility: visible;
+        }
+        .modal-content {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.95);
+            z-index: 101;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.2s ease;
+        }
+        .modal-backdrop.open + .modal-content,
+        .modal-content.open {
+            opacity: 1;
+            visibility: visible;
+            transform: translate(-50%, -50%) scale(1);
+        }
+        
+        /* Toggle switch */
+        .toggle {
+            position: relative;
+            width: 40px;
+            height: 22px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 11px;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+        .toggle.active {
+            background: #00c8ff;
+        }
+        .toggle::after {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 18px;
+            height: 18px;
+            background: white;
+            border-radius: 50%;
+            transition: transform 0.2s ease;
+        }
+        .toggle.active::after {
+            transform: translateX(18px);
+        }
+        
+        /* Error indicator */
+        .error-indicator {
+            position: absolute;
+            top: -2px;
+            right: -2px;
+            width: 8px;
+            height: 8px;
+            background: #ef4444;
+            border-radius: 50%;
+            box-shadow: 0 0 6px #ef4444;
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+        
+        /* PWA install banner */
+        .pwa-banner {
+            position: fixed;
+            bottom: 16px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            z-index: 99;
+            opacity: 0;
+            transition: all 0.3s ease;
+        }
+        .pwa-banner.visible {
+            transform: translateX(-50%) translateY(0);
+            opacity: 1;
+        }
+    </style>
+</head>
+<body class="h-screen overflow-hidden">
+    <div class="bg-grid"></div>
+    
+    <!-- Settings Modal Backdrop -->
+    <div id="settings-backdrop" class="modal-backdrop" onclick="closeSettings()"></div>
+    
+    <!-- Settings Modal -->
+    <div id="settings-modal" class="modal-content w-[320px] bg-black/90 border border-white/10 rounded-xl p-4">
+        <div class="flex items-center justify-between mb-4">
+            <h2 class="text-sm font-bold text-white flex items-center gap-2">
+                <svg class="w-4 h-4 text-tech" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                </svg>
+                Settings
+            </h2>
+            <button onclick="closeSettings()" class="text-white/50 hover:text-white transition-colors">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
+        </div>
+        
+        <div class="space-y-3">
+            <!-- Sound Notifications -->
+            <div class="flex items-center justify-between p-2 rounded-lg bg-white/5">
+                <div>
+                    <div class="text-xs font-medium text-white">Sound Notifications</div>
+                    <div class="text-[10px] text-text-muted">Play sounds for events</div>
+                </div>
+                <div id="toggle-sound" class="toggle" onclick="toggleSetting('sound')"></div>
+            </div>
+            
+            <!-- Desktop Notifications -->
+            <div class="flex items-center justify-between p-2 rounded-lg bg-white/5">
+                <div>
+                    <div class="text-xs font-medium text-white">Desktop Notifications</div>
+                    <div class="text-[10px] text-text-muted">Show browser notifications</div>
+                </div>
+                <div id="toggle-desktop" class="toggle" onclick="toggleSetting('desktop')"></div>
+            </div>
+            
+            <!-- Auto Refresh -->
+            <div class="flex items-center justify-between p-2 rounded-lg bg-white/5">
+                <div>
+                    <div class="text-xs font-medium text-white">Auto Refresh</div>
+                    <div class="text-[10px] text-text-muted">Auto-reconnect on disconnect</div>
+                </div>
+                <div id="toggle-autorefresh" class="toggle" onclick="toggleSetting('autorefresh')"></div>
+            </div>
+            
+            <!-- Show Offline Agents -->
+            <div class="flex items-center justify-between p-2 rounded-lg bg-white/5">
+                <div>
+                    <div class="text-xs font-medium text-white">Show Offline Agents</div>
+                    <div class="text-[10px] text-text-muted">Display inactive agents</div>
+                </div>
+                <div id="toggle-showoffline" class="toggle" onclick="toggleSetting('showoffline')"></div>
+            </div>
+        </div>
+        
+        <div class="mt-4 pt-3 border-t border-white/10 text-center">
+            <div class="text-[9px] text-text-muted">RAVEN COMMAND v2.1</div>
+        </div>
+    </div>
+    
+    <!-- PWA Install Banner -->
+    <div id="pwa-banner" class="pwa-banner">
+        <div class="flex items-center gap-3 px-4 py-2.5 bg-tech/20 border border-tech/30 rounded-xl">
+            <div class="text-lg">📲</div>
+            <div>
+                <div class="text-xs font-semibold text-white">Install RAVEN COMMAND</div>
+                <div class="text-[10px] text-text-dim">Add to home screen for quick access</div>
+            </div>
+            <button id="pwa-install-btn" onclick="installPWA()" class="px-3 py-1.5 bg-tech text-black text-xs font-bold rounded-lg hover:bg-tech/80 transition-colors">
+                Install
+            </button>
+            <button onclick="dismissPWA()" class="text-white/50 hover:text-white transition-colors">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
+        </div>
+    </div>
+    
+    <div id="app" class="relative h-full flex flex-col p-2 gap-2">
+        <!-- TOP BAR -->
+        <header class="flex-shrink-0 bg-black/40 border border-white/5 rounded-lg px-3 py-1.5">
+            <div class="flex items-center justify-between">
+                <!-- Left: BTC + Live -->
+                <div class="flex items-center gap-3">
+                    <div id="btc-ticker" class="flex items-center gap-2 px-3 py-1.5 bg-btc/10 border border-btc/20 rounded-lg">
+                        <span class="text-btc">₿</span>
+                        <span id="btc-price" class="text-sm font-bold text-btc">--,---</span>
+                        <span id="btc-change" class="text-[10px] px-1.5 py-0.5 rounded font-semibold">--</span>
+                    </div>
+                    <div class="flex items-center gap-1.5 px-2.5 py-1 bg-green-500/10 border border-green-500/25 rounded-lg">
+                        <div class="w-1.5 h-1.5 rounded-full bg-green-400 shadow-[0_0_8px_#22c55e] pulse"></div>
+                        <span class="text-[9px] font-semibold text-green-400 tracking-wider">LIVE</span>
+                    </div>
+                    <div id="ws-status" class="hidden items-center gap-1.5 px-2.5 py-1 bg-red-500/10 border border-red-500/25 rounded-lg">
+                        <div class="w-1.5 h-1.5 rounded-full bg-red-400"></div>
+                        <span class="text-[9px] font-semibold text-red-400 tracking-wider">OFFLINE</span>
+                    </div>
+                </div>
+                
+                <!-- Center: Stats -->
+                <div class="flex items-center gap-4">
+                    <div class="text-center">
+                        <div id="stat-working" class="text-base font-bold text-tech">0</div>
+                        <div class="text-[7px] text-text-muted tracking-wider">WORKING</div>
+                    </div>
+                    <div class="text-center">
+                        <div id="stat-total" class="text-base font-bold">0</div>
+                        <div class="text-[7px] text-text-muted tracking-wider">TEAM</div>
+                    </div>
+                    <div class="text-center">
+                        <div id="stat-age" class="text-sm font-bold text-tech">--</div>
+                        <div id="stat-age-label" class="text-[7px] text-text-muted tracking-wider">ONLINE</div>
+                    </div>
+                    <div class="text-center">
+                        <div id="stat-savings" class="text-sm font-bold text-green-400">$--</div>
+                        <div class="text-[7px] text-text-muted tracking-wider">SAVED</div>
+                    </div>
+                </div>
+                
+                <!-- Right: Legend + Settings -->
+                <div class="flex items-center gap-3">
+                    <div id="dept-legend" class="flex items-center gap-3 text-[9px] text-text-dim">
+                        <!-- Populated by JS -->
+                    </div>
+                    <button id="settings-btn" onclick="openSettings()" class="p-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 hover:border-white/20 transition-all" title="Settings">
+                        <svg class="w-4 h-4 text-text-dim hover:text-tech transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </header>
+        
+        <!-- MAIN CONTENT: Org Chart + Task Board -->
+        <main class="flex-1 flex gap-2 min-h-0">
+            <!-- ORG CHART (2/3 width) -->
+            <section class="flex-[2] bg-black/30 border border-white/5 rounded-lg p-2 overflow-auto scrollbar-thin">
+                <div id="org-chart" class="flex flex-col items-center gap-2">
+                    <!-- Populated by JS -->
+                </div>
+            </section>
+            
+            <!-- TASK BOARD (1/3 width) -->
+            <aside class="flex-1 flex flex-col gap-2 min-w-[200px] max-w-[280px]">
+                <!-- Active Tasks -->
+                <div class="flex-1 bg-black/40 border border-white/5 rounded-lg p-2 min-h-0">
+                    <div class="flex items-center gap-1.5 mb-2">
+                        <div class="w-1.5 h-1.5 rounded-full bg-tech pulse"></div>
+                        <h2 class="text-[8px] font-semibold text-text-muted tracking-wider">TASKS</h2>
+                        <span id="task-count" class="text-[8px] text-tech font-bold ml-auto">0</span>
+                    </div>
+                    <div id="task-list" class="flex flex-col gap-1.5 overflow-auto scrollbar-thin max-h-[calc(100%-24px)]">
+                        <div class="text-center py-3 text-text-muted text-[10px]">No active tasks</div>
+                    </div>
+                </div>
+                
+                <!-- Activity Feed -->
+                <div class="flex-1 bg-black/40 border border-white/5 rounded-lg p-2 min-h-0">
+                    <div class="flex items-center gap-1.5 mb-2">
+                        <div class="w-1.5 h-1.5 rounded-full bg-green-400 pulse"></div>
+                        <h2 class="text-[8px] font-semibold text-text-muted tracking-wider">ACTIVITY</h2>
+                    </div>
+                    <div id="activity-feed" class="flex flex-col gap-1 overflow-auto scrollbar-thin max-h-[calc(100%-24px)]">
+                        <div class="text-center py-3 text-text-muted text-[10px]">Loading...</div>
+                    </div>
+                </div>
+            </aside>
+        </main>
+    </div>
+
+    <script>
+        // ============ STATE ============
+        let config = { agents: {}, departments: {}, meta: {} };
+        let status = { agents: {} };
+        let activity = [];
+        let ws = null;
+        let wsReconnectTimer = null;
+        let deferredPrompt = null;
+        
+        // ============ SETTINGS ============
+        const defaultSettings = {
+            sound: true,
+            desktop: false,
+            autorefresh: true,
+            showoffline: true
+        };
+        
+        let settings = { ...defaultSettings };
+        
+        function loadSettings() {
+            try {
+                const saved = localStorage.getItem('raven-settings');
+                if (saved) {
+                    settings = { ...defaultSettings, ...JSON.parse(saved) };
+                }
+            } catch (e) {
+                console.error('[Settings] Load error:', e);
+            }
+            updateToggleUI();
+        }
+        
+        function saveSettings() {
+            try {
+                localStorage.setItem('raven-settings', JSON.stringify(settings));
+            } catch (e) {
+                console.error('[Settings] Save error:', e);
+            }
+        }
+        
+        function toggleSetting(key) {
+            settings[key] = !settings[key];
+            saveSettings();
+            updateToggleUI();
+            
+            // Request notification permission if enabling desktop notifications
+            if (key === 'desktop' && settings.desktop && Notification.permission === 'default') {
+                Notification.requestPermission();
+            }
+            
+            // Re-render org chart if show offline changed
+            if (key === 'showoffline') {
+                renderOrgChart();
+            }
+        }
+        
+        function updateToggleUI() {
+            Object.keys(settings).forEach(key => {
+                const toggle = document.getElementById(`toggle-${key}`);
+                if (toggle) {
+                    toggle.classList.toggle('active', settings[key]);
+                }
+            });
+        }
+        
+        function openSettings() {
+            document.getElementById('settings-backdrop').classList.add('open');
+            document.getElementById('settings-modal').classList.add('open');
+        }
+        
+        function closeSettings() {
+            document.getElementById('settings-backdrop').classList.remove('open');
+            document.getElementById('settings-modal').classList.remove('open');
+        }
+
+        // ============ PWA INSTALL ============
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredPrompt = e;
+            
+            // Check if user hasn't dismissed the banner recently
+            const dismissed = localStorage.getItem('pwa-dismissed');
+            if (!dismissed || Date.now() - parseInt(dismissed) > 7 * 24 * 60 * 60 * 1000) {
+                setTimeout(() => {
+                    document.getElementById('pwa-banner').classList.add('visible');
+                }, 3000);
+            }
+        });
+        
+        async function installPWA() {
+            if (!deferredPrompt) return;
+            
+            deferredPrompt.prompt();
+            const { outcome } = await deferredPrompt.userChoice;
+            
+            if (outcome === 'accepted') {
+                console.log('[PWA] Installed');
+            }
+            
+            deferredPrompt = null;
+            document.getElementById('pwa-banner').classList.remove('visible');
+        }
+        
+        function dismissPWA() {
+            document.getElementById('pwa-banner').classList.remove('visible');
+            localStorage.setItem('pwa-dismissed', Date.now().toString());
+        }
+
+        // ============ WEBSOCKET ============
+        function connectWS() {
+            const protocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
+            ws = new WebSocket(`${protocol}//${location.host}`);
+            
+            ws.onopen = () => {
+                console.log('[WS] Connected');
+                document.getElementById('ws-status').classList.add('hidden');
+                if (wsReconnectTimer) {
+                    clearTimeout(wsReconnectTimer);
+                    wsReconnectTimer = null;
+                }
+            };
+            
+            ws.onmessage = (e) => {
+                const msg = JSON.parse(e.data);
+                handleMessage(msg);
+            };
+            
+            ws.onclose = () => {
+                console.log('[WS] Disconnected');
+                document.getElementById('ws-status').classList.remove('hidden');
+                if (settings.autorefresh) {
+                    scheduleReconnect();
+                }
+            };
+            
+            ws.onerror = () => {
+                document.getElementById('ws-status').classList.remove('hidden');
+            };
+        }
+        
+        function scheduleReconnect() {
+            if (!wsReconnectTimer && settings.autorefresh) {
+                wsReconnectTimer = setTimeout(() => {
+                    wsReconnectTimer = null;
+                    connectWS();
+                }, 3000);
+            }
+        }
+        
+        function handleMessage(msg) {
+            switch (msg.type) {
+                case 'init':
+                    config = msg.config;
+                    status = msg.status;
+                    activity = msg.activity || [];
+                    renderAll();
+                    break;
+                case 'config':
+                    config = msg.data;
+                    renderAll();
+                    break;
+                case 'status':
+                    status.agents[msg.agentId] = msg.data;
+                    renderAgentCard(msg.agentId);
+                    renderTaskBoard();
+                    updateStats();
+                    playNotificationSound();
+                    showDesktopNotification(msg.agentId, msg.data);
+                    break;
+                case 'status-bulk':
+                    status = msg.data;
+                    renderOrgChart();
+                    renderTaskBoard();
+                    updateStats();
+                    break;
+                case 'activity':
+                    activity.unshift(msg.data);
+                    if (activity.length > 20) activity = activity.slice(0, 20);
+                    renderActivity();
+                    break;
+            }
+        }
+        
+        // ============ NOTIFICATIONS ============
+        function playNotificationSound() {
+            if (!settings.sound) return;
+            // Simple beep using Web Audio API
+            try {
+                const ctx = new (window.AudioContext || window.webkitAudioContext)();
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+                osc.frequency.value = 800;
+                gain.gain.value = 0.1;
+                osc.start();
+                gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.1);
+                osc.stop(ctx.currentTime + 0.1);
+            } catch (e) {}
+        }
+        
+        function showDesktopNotification(agentId, data) {
+            if (!settings.desktop || Notification.permission !== 'granted') return;
+            
+            const agent = config.agents[agentId];
+            if (!agent) return;
+            
+            const title = `${agent.emoji} ${agent.name}`;
+            const body = data.status === 'working' ? data.task || 'Started working' : 'Finished task';
+            
+            new Notification(title, { body, icon: '/icon-192.png', badge: '/icon-192.png' });
+        }
+
+        // ============ RENDER FUNCTIONS ============
+        function renderAll() {
+            renderLegend();
+            renderOrgChart();
+            renderTaskBoard();
+            renderActivity();
+            updateStats();
+        }
+        
+        function renderLegend() {
+            const legend = document.getElementById('dept-legend');
+            const depts = Object.entries(config.departments || {})
+                .sort((a, b) => (a[1].order || 0) - (b[1].order || 0))
+                .filter(([k]) => k !== 'executive');
+            
+            legend.innerHTML = depts.map(([key, dept]) => `
+                <div class="flex items-center gap-1.5">
+                    <div class="w-2 h-2 rounded" style="background: ${dept.color}"></div>
+                    <span>${dept.name}</span>
+                </div>
+            `).join('');
+        }
+        
+        function renderOrgChart() {
+            const container = document.getElementById('org-chart');
+            const agents = config.agents || {};
+            const departments = config.departments || {};
+            
+            // Find leadership (no reportsTo or reportsTo = sunny)
+            const leader = Object.entries(agents).find(([_, a]) => a.isCEO)?.[0];
+            const chief = Object.entries(agents).find(([_, a]) => a.tier === 'chief')?.[0];
+            
+            // Group agents by department
+            const byDept = {};
+            Object.entries(agents).forEach(([id, agent]) => {
+                if (agent.tier === 'leader' || agent.tier === 'chief') return;
+                
+                // Filter out offline agents if setting is off
+                if (!settings.showoffline) {
+                    const agentStatus = status.agents[id] || {};
+                    if (agentStatus.status !== 'working' && !agent.isCEO) return;
+                }
+                
+                const dept = agent.department;
+                if (!byDept[dept]) byDept[dept] = { heads: [], members: [] };
+                if (agent.tier === 'head') byDept[dept].heads.push(id);
+                else byDept[dept].members.push(id);
+            });
+            
+            // Sort departments by order
+            const sortedDepts = Object.entries(byDept)
+                .sort((a, b) => {
+                    const orderA = departments[a[0]]?.order ?? 99;
+                    const orderB = departments[b[0]]?.order ?? 99;
+                    return orderA - orderB;
+                });
+            
+            container.innerHTML = `
+                <!-- Leadership - Sunny on top -->
+                <div class="flex flex-col items-center gap-2">
+                    ${leader ? renderAgentCardHTML(leader, 'leader') : ''}
+                    <div class="w-px h-4 bg-white/20"></div>
+                    ${chief ? renderAgentCardHTML(chief, 'chief') : ''}
+                </div>
+                
+                <!-- Connector to departments -->
+                <div class="w-px h-4 bg-white/20"></div>
+                <div class="w-3/4 h-px bg-white/20"></div>
+                
+                <!-- Departments Grid -->
+                <div class="flex flex-wrap justify-center gap-3 w-full mt-2">
+                    ${sortedDepts.map(([deptKey, deptData]) => {
+                        const dept = departments[deptKey] || {};
+                        return `
+                            <div class="dept-box p-3 pt-4 rounded-xl relative" 
+                                 style="background: ${dept.colorBg || 'rgba(255,255,255,0.02)'}; border: 1px solid ${dept.color}20">
+                                <div class="absolute -top-2.5 left-1/2 -translate-x-1/2 px-2 py-0.5 text-[8px] font-bold tracking-wider rounded bg-bg border"
+                                     style="color: ${dept.color}; border-color: ${dept.color}50">
+                                    ${dept.name?.toUpperCase() || deptKey.toUpperCase()}
+                                </div>
+                                <div class="flex flex-col items-center gap-2">
+                                    ${deptData.heads.map(id => renderAgentCardHTML(id, 'head')).join('')}
+                                    ${deptData.members.length ? `
+                                        <div class="flex flex-wrap justify-center gap-2 mt-1">
+                                            ${deptData.members.map(id => renderAgentCardHTML(id, 'member')).join('')}
+                                        </div>
+                                    ` : ''}
+                                </div>
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+            `;
+        }
+        
+        function renderAgentCardHTML(agentId, tier = 'member') {
+            const agent = config.agents[agentId];
+            const agentStatus = status.agents[agentId] || {};
+            if (!agent) return '';
+            
+            const dept = config.departments[agent.department] || {};
+            const isWorking = agentStatus.status === 'working';
+            const isIdle = !isWorking && agentStatus.status !== 'complete';
+            const hasError = agentStatus.hasError || agentStatus.lastError;
+            
+            // Calculate uptime
+            const uptimeDisplay = getUptimeDisplay(agentStatus);
+            
+            // Card sizes - original larger style
+            const sizeClasses = {
+                leader: 'min-w-[90px] px-4 py-3',
+                chief: 'min-w-[80px] px-3 py-2',
+                head: 'min-w-[70px] px-3 py-2',
+                member: 'min-w-[60px] px-2 py-1.5'
+            };
+            
+            const emojiSize = {
+                leader: 'text-3xl',
+                chief: 'text-2xl',
+                head: 'text-xl',
+                member: 'text-lg'
+            };
+            
+            const nameSize = {
+                leader: 'text-sm',
+                chief: 'text-xs',
+                head: 'text-[10px]',
+                member: 'text-[9px]'
+            };
+            
+            return `
+                <div class="agent-card ${sizeClasses[tier]} flex flex-col items-center rounded-lg bg-black/50 border transition-all duration-300 relative
+                            ${isWorking ? 'working border-opacity-100' : 'border-white/10'}
+                            ${isIdle && !agent.isCEO ? 'opacity-60' : ''}"
+                     id="card-${agentId}"
+                     onclick="onAgentClick('${agentId}')"
+                     style="--glow-color: ${dept.color}30; ${isWorking ? `border-color: ${dept.color}` : ''}">
+                    ${hasError ? '<div class="error-indicator"></div>' : ''}
+                    <div class="${emojiSize[tier]}">${agent.emoji}</div>
+                    <div class="${nameSize[tier]} font-semibold mt-1" style="${isWorking ? `color: ${dept.color}` : ''}">${agent.name}</div>
+                    <div class="text-[8px] text-text-muted uppercase tracking-wider">${agent.role}</div>
+                    ${uptimeDisplay ? `<div class="text-[7px] text-text-dim mt-0.5">${uptimeDisplay}</div>` : ''}
+                    <div class="w-1.5 h-1.5 rounded-full mt-1.5 ${isWorking ? 'pulse' : ''}"
+                         style="background: ${isWorking ? dept.color : 'rgba(255,255,255,0.15)'}; ${isWorking ? `box-shadow: 0 0 8px ${dept.color}` : ''}">
+                    </div>
+                </div>
+            `;
+        }
+        
+        function getUptimeDisplay(agentStatus) {
+            if (!agentStatus.uptimeToday && !agentStatus.sessionStart) return '';
+            
+            let seconds = agentStatus.uptimeToday || 0;
+            
+            // If currently working, add time since session start
+            if (agentStatus.status === 'working' && agentStatus.sessionStart) {
+                const sessionSeconds = Math.floor((Date.now() - new Date(agentStatus.sessionStart).getTime()) / 1000);
+                seconds += sessionSeconds;
+            }
+            
+            if (seconds < 60) return '';
+            
+            const hours = Math.floor(seconds / 3600);
+            const minutes = Math.floor((seconds % 3600) / 60);
+            
+            if (hours > 0) {
+                return `Active: ${hours}h ${minutes}m`;
+            }
+            return `Active: ${minutes}m`;
+        }
+        
+        function onAgentClick(agentId) {
+            const agent = config.agents[agentId];
+            const agentStatus = status.agents[agentId] || {};
+            if (!agent) return;
+            
+            console.log(`[Agent] Clicked: ${agent.name}`, { agent, status: agentStatus });
+            
+            // Could expand to show a detail modal in the future
+            // For now, just log and provide visual feedback (handled by CSS)
+        }
+        
+        function renderAgentCard(agentId) {
+            const card = document.getElementById(`card-${agentId}`);
+            if (card) {
+                const agent = config.agents[agentId];
+                const tier = agent.tier || (agent.isCEO ? 'leader' : 'member');
+                const newCard = document.createElement('div');
+                newCard.innerHTML = renderAgentCardHTML(agentId, tier);
+                card.replaceWith(newCard.firstElementChild);
+            }
+        }
+        
+        function renderTaskBoard() {
+            const taskList = document.getElementById('task-list');
+            const workingAgents = Object.entries(status.agents || {})
+                .filter(([_, s]) => s.status === 'working' && s.task)
+                .map(([id, s]) => ({ id, ...config.agents[id], ...s }))
+                .sort((a, b) => new Date(b.lastActive) - new Date(a.lastActive));
+            
+            document.getElementById('task-count').textContent = workingAgents.length;
+            
+            if (!workingAgents.length) {
+                taskList.innerHTML = '<div class="text-center py-6 text-text-muted text-xs">All agents idle</div>';
+                return;
+            }
+            
+            taskList.innerHTML = workingAgents.map(agent => {
+                const dept = config.departments[agent.department] || {};
+                return `
+                    <div class="flex items-center gap-1.5 p-1.5 rounded-md bg-white/[0.02] border border-white/5 fade-in">
+                        <div class="text-base">${agent.emoji}</div>
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-center gap-1.5">
+                                <span class="text-[10px] font-semibold" style="color: ${dept.color}">${agent.name}</span>
+                                <span class="text-[8px] text-text-muted">${agent.role}</span>
+                            </div>
+                            <div class="text-[9px] text-white/80 truncate">${agent.task}</div>
+                            ${agent.progress ? `
+                                <div class="mt-1 h-0.5 bg-white/10 rounded-full overflow-hidden">
+                                    <div class="h-full rounded-full transition-all" style="width: ${agent.progress}%; background: ${dept.color}"></div>
+                                </div>
+                            ` : ''}
+                        </div>
+                        <div class="w-1.5 h-1.5 rounded-full pulse" style="background: ${dept.color}; box-shadow: 0 0 6px ${dept.color}"></div>
+                    </div>
+                `;
+            }).join('');
+        }
+        
+        function renderActivity() {
+            const feed = document.getElementById('activity-feed');
+            const typeIcons = { message: '💬', task: '⚡', commit: '📝', cron: '⏰', alert: '🚨', status: '🔄', system: '🖥️' };
+            
+            if (!activity.length) {
+                feed.innerHTML = '<div class="text-center py-3 text-text-muted text-[9px]">No activity yet</div>';
+                return;
+            }
+            
+            feed.innerHTML = activity.slice(0, 15).map(event => {
+                const agent = config.agents[event.agent];
+                const dept = agent ? config.departments[agent.department] : {};
+                return `
+                    <div class="flex items-start gap-1.5 p-1 rounded bg-white/[0.01] hover:bg-white/[0.03] transition-colors">
+                        <span class="text-xs">${event.icon || typeIcons[event.type] || '📌'}</span>
+                        <div class="flex-1 min-w-0">
+                            <div class="text-[9px] text-white/80 truncate">${event.text}</div>
+                            <div class="flex items-center gap-1.5">
+                                <span class="text-[8px] font-medium" style="color: ${dept?.color || '#888'}">${agent?.name || event.agent}</span>
+                                <span class="text-[8px] text-text-muted">${relativeTime(event.timestamp)}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+        
+        function updateStats() {
+            const agents = Object.entries(config.agents || {}).filter(([_, a]) => !a.excludeFromCount);
+            const working = Object.entries(status.agents || {}).filter(([id, s]) => {
+                const agent = config.agents[id];
+                return s.status === 'working' && agent && !agent.excludeFromCount;
+            }).length;
+            
+            document.getElementById('stat-working').textContent = working;
+            document.getElementById('stat-working').className = `text-base font-bold ${working > 0 ? 'text-tech' : ''}`;
+            document.getElementById('stat-total').textContent = agents.filter(([id, a]) => !a.isCEO).length;
+        }
+
+        // ============ UTILITIES ============
+        function relativeTime(ts) {
+            const diff = Math.floor((Date.now() - new Date(ts).getTime()) / 1000);
+            if (diff < 60) return 'now';
+            if (diff < 3600) return Math.floor(diff / 60) + 'm';
+            if (diff < 86400) return Math.floor(diff / 3600) + 'h';
+            return Math.floor(diff / 86400) + 'd';
+        }
+        
+        // ============ BTC TICKER ============
+        async function fetchBTC() {
+            try {
+                const r = await fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin&vs_currencies=usd&include_24hr_change=true');
+                const d = await r.json();
+                document.getElementById('btc-price').textContent = '$' + Math.round(d.bitcoin.usd).toLocaleString();
+                const change = d.bitcoin.usd_24h_change.toFixed(1);
+                const el = document.getElementById('btc-change');
+                el.textContent = (change >= 0 ? '+' : '') + change + '%';
+                el.className = `text-[10px] px-1.5 py-0.5 rounded font-semibold ${change >= 0 ? 'text-green-400 bg-green-500/10' : 'text-red-400 bg-red-500/10'}`;
+            } catch (e) {
+                console.error('[BTC] Fetch error:', e);
+            }
+        }
+        
+        // ============ AGE COUNTER ============
+        function updateAge() {
+            const birthDate = config.meta?.birthDate ? new Date(config.meta.birthDate) : new Date('2026-01-25T23:53:22Z');
+            const now = new Date();
+            const diff = now - birthDate;
+            
+            const seconds = Math.floor(diff / 1000);
+            const minutes = Math.floor(seconds / 60);
+            const hours = Math.floor(minutes / 60);
+            const days = Math.floor(hours / 24);
+            const months = Math.floor(days / 30.44);
+            const years = Math.floor(days / 365.25);
+            
+            let display, label;
+            if (years >= 1) {
+                const remainingMonths = Math.floor((days - years * 365.25) / 30.44);
+                display = years + 'y' + (remainingMonths > 0 ? ' ' + remainingMonths + 'm' : '');
+                label = 'AGE';
+            } else if (months >= 1) {
+                const remainingDays = Math.floor(days - months * 30.44);
+                display = months + 'm' + (remainingDays > 0 ? ' ' + remainingDays + 'd' : '');
+                label = 'AGE';
+            } else if (days >= 1) {
+                display = days + 'd ' + (hours % 24) + 'h';
+                label = 'ONLINE';
+            } else if (hours >= 1) {
+                display = hours + 'h ' + (minutes % 60) + 'm';
+                label = 'ONLINE';
+            } else {
+                display = minutes + 'm';
+                label = 'ONLINE';
+            }
+            
+            document.getElementById('stat-age').textContent = display;
+            document.getElementById('stat-age-label').textContent = label;
+        }
+        
+        // ============ SAVINGS COUNTER ============
+        function updateSavings() {
+            const birthDate = config.meta?.birthDate ? new Date(config.meta.birthDate) : new Date('2026-01-25T23:53:22Z');
+            const savingsConfig = config.meta?.savingsConfig || { hourlyRate: 100, activeRatio: 0.4, manualAdditions: [] };
+            
+            const hoursOnline = (Date.now() - birthDate) / (1000 * 60 * 60);
+            const timeSavings = hoursOnline * savingsConfig.hourlyRate * savingsConfig.activeRatio;
+            const manualTotal = (savingsConfig.manualAdditions || []).reduce((sum, item) => sum + (item.value || 0), 0);
+            const total = Math.floor(timeSavings + manualTotal);
+            
+            let display;
+            if (total >= 1000000) display = '$' + (total / 1000000).toFixed(1) + 'M';
+            else if (total >= 10000) display = '$' + (total / 1000).toFixed(0) + 'K';
+            else if (total >= 1000) display = '$' + (total / 1000).toFixed(1) + 'K';
+            else display = '$' + total.toLocaleString();
+            
+            document.getElementById('stat-savings').textContent = display;
+        }
+
+        // ============ KEYBOARD SHORTCUTS ============
+        document.addEventListener('keydown', (e) => {
+            // ESC to close settings
+            if (e.key === 'Escape') {
+                closeSettings();
+            }
+            // S to open settings (when not in input)
+            if (e.key === 's' && !e.ctrlKey && !e.metaKey && document.activeElement.tagName !== 'INPUT') {
+                e.preventDefault();
+                openSettings();
+            }
+        });
+
+        // ============ INIT ============
+        loadSettings();
+        connectWS();
+        fetchBTC();
+        setInterval(fetchBTC, 60000);
+        setInterval(updateAge, 60000);
+        setInterval(updateSavings, 60000);
+        
+        // Initial render with empty state (will be replaced by WS init)
+        setTimeout(() => {
+            updateAge();
+            updateSavings();
+        }, 100);
+    </script>
+</body>
+</html>
